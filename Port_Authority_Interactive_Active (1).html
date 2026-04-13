@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Port Authority Scenario Interactive</title>
+  <style>
+    :root {
+      --primary: #0A0C4F;
+      --secondary: #08093E;
+      --heading: #12195B;
+      --text: #161617;
+      --bg: #F4F6FA;
+      --card: #FFFFFF;
+      --muted: #EEF1F7;
+      --accent: #DDE4FF;
+      --success-bg: #EEF8F1;
+      --success-border: #2E7D32;
+      --shadow: 0 16px 38px rgba(10, 12, 79, 0.12);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: linear-gradient(180deg, #f5f7fc 0%, #eef2f9 100%);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body { min-height: 100vh; }
+
+    .page {
+      width: 100%;
+      padding: 24px;
+    }
+
+    .hero {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 980px;
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      width: 100%;
+      align-items: stretch;
+    }
+
+    .flip-card {
+      perspective: 1600px;
+      min-height: 720px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 720px;
+      transform-style: preserve-3d;
+      transition: transform 0.8s ease;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      min-height: 720px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backface-visibility: hidden;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .front { border-top: 8px solid var(--primary); }
+    .back {
+      border-top: 8px solid var(--secondary);
+      transform: rotateY(180deg);
+    }
+
+    .card-header { padding: 24px 24px 12px; }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--heading);
+      background: var(--accent);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      color: var(--heading);
+      font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+      line-height: 1.3;
+    }
+
+    .card-body {
+      padding: 0 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .lead {
+      margin: 0;
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .section {
+      background: var(--muted);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .section h3,
+    .workplace h3,
+    .discussion h3 {
+      margin: 0 0 10px;
+      color: var(--heading);
+      font-size: 1rem;
+    }
+
+    .section p,
+    .section li,
+    .workplace li,
+    .discussion li,
+    .option {
+      line-height: 1.65;
+      font-size: 0.98rem;
+    }
+
+    .section ol,
+    .workplace ol,
+    .discussion ol {
+      margin: 0 0 0 20px;
+      padding: 0;
+    }
+
+    .flip-zone {
+      margin-top: auto;
+      border: 2px dashed rgba(10, 12, 79, 0.16);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+      color: var(--heading);
+      font-weight: 700;
+      text-align: centre;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .flip-zone:hover,
+    .flip-zone:focus-visible {
+      background: #f8f9ff;
+      border-color: rgba(10, 12, 79, 0.32);
+      outline: none;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option {
+      background: #fff;
+      border: 1px solid rgba(10, 12, 79, 0.1);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .option strong { color: var(--heading); }
+
+    .workplace, .discussion {
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .workplace {
+      background: #fff8e8;
+      border-left: 5px solid #F2B93B;
+    }
+
+    .discussion {
+      background: #f4f7ff;
+      border-left: 5px solid var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.97rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:hover,
+    button:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(10, 12, 79, 0.18);
+      outline: none;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-light {
+      background: #fff;
+      color: var(--heading);
+      border: 1px solid rgba(10, 12, 79, 0.14);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 26px;
+      color: #5A5C66;
+      font-size: 0.95rem;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 9, 62, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-card {
+      width: min(720px, 100%);
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(8, 9, 62, 0.28);
+      overflow: hidden;
+      border-top: 8px solid var(--primary);
+      animation: pop 0.18s ease-out;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.96); opacity: 0.5; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-head { padding: 22px 24px 10px; }
+    .modal-head h3 {
+      margin: 0;
+      color: var(--heading);
+      font-size: 1.35rem;
+    }
+
+    .modal-body {
+      padding: 0 24px 24px;
+      line-height: 1.72;
+    }
+
+    .answer-box {
+      background: var(--success-bg);
+      border-left: 5px solid var(--success-border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .modal-close-row {
+      display: flex;
+      justify-content: flex-end;
+      padding: 0 24px 24px;
+    }
+
+    @media (max-width: 900px) {
+      .page { padding: 18px; }
+      .hero { padding: 22px 20px 18px; }
+      .flip-card, .flip-card-inner, .face { min-height: 780px; }
+    }
+
+    @media (max-width: 640px) {
+      .cards { grid-template-columns: 1fr; }
+      .flip-card, .flip-card-inner, .face { min-height: 840px; }
+      .card-header { padding: 20px 18px 12px; }
+      .card-body { padding: 0 18px 18px; }
+      .modal-head, .modal-body, .modal-close-row { padding-left: 18px; padding-right: 18px; }
+      .actions { flex-direction: column; }
+      .actions button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <h1 id="page-title">Port Authority Scenario Interactive</h1>
+      <p>Read each scenario, discuss the situation as a group, then flip the card to review three possible response options. The preferred response remains hidden until you choose to reveal it. Each scenario includes Workplace Application questions and discussion questions to support deeper conversation.</p>
+    </section>
+
+    <section class="cards" aria-label="Interactive scenario cards">
+      <article class="flip-card" id="card-1">
+        <div class="flip-card-inner">
+          <section class="face front" aria-label="Scenario 1 front">
+            <div class="card-header">
+              <span class="eyebrow">Scenario 1</span>
+              <h2>Safety, Compliance and Relationship Management</h2>
+            </div>
+            <div class="card-body">
+              <p class="lead">A commercial fishing vessel operator has been using a berth outside the allocated booking times because of operational pressures and changing weather conditions. Port Authority staff have raised the matter informally several times, but the behaviour has continued. The vessel operator argues that the port needs to be flexible and says enforcement is inconsistent across users.</p>
+
+              <div class="section">
+                <h3>What participants should do</h3>
+                <ol>
+                  <li>Read the scenario carefully.</li>
+                  <li>Discuss the key safety, fairness and relationship issues.</li>
+                  <li>Flip the card only when ready to review the three response options.</li>
+                </ol>
+              </div>
+
+              <div class="discussion">
+                <h3>Discussion Questions</h3>
+                <ol>
+                  <li>What are the risks if informal reminders continue without a clear next step?</li>
+                  <li>How should staff respond when a user claims the rules are being applied inconsistently?</li>
+                  <li>What message does this situation send to other port users about safety and fairness?</li>
+                </ol>
+              </div>
+
+              <div class="flip-zone" role="button" tabindex="0" aria-label="Flip Scenario 1 card" onclick="flipCard('card-1')" onkeydown="handleFlipKey(event, 'card-1')">Tap or click here to flip the card and view the response options</div>
+            </div>
+          </section>
+
+          <section class="face back" aria-label="Scenario 1 back">
+            <div class="card-header">
+              <span class="eyebrow">Scenario 1</span>
+              <h2>Possible Response Options</h2>
+            </div>
+            <div class="card-body">
+              <div class="options">
+                <div class="option"><strong>Option 1:</strong> Continue with informal reminders so the working relationship is not disrupted.</div>
+                <div class="option"><strong>Option 2:</strong> Acknowledge the operational pressures, clearly explain the safety and equity requirements, and set out the expected compliance steps.</div>
+                <div class="option"><strong>Option 3:</strong> Move straight to enforcement action without discussion so the matter is dealt with quickly.</div>
+              </div>
+
+              <div class="workplace">
+                <h3>Workplace Applications</h3>
+                <ol>
+                  <li>How can Port Authority staff enforce safety and compliance without escalating conflict unnecessarily?</li>
+                  <li>What language helps reinforce fairness when a user feels singled out?</li>
+                  <li>How does a consistent response support trust across the whole port environment?</li>
+                </ol>
+              </div>
+
+              <div class="actions">
+                <button class="btn-primary" onclick="openModal('modal-1')">Reveal preferred response</button>
+                <button class="btn-light" onclick="flipCard('card-1')">Return to scenario</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <article class="flip-card" id="card-2">
+        <div class="flip-card-inner">
+          <section class="face front" aria-label="Scenario 2 front">
+            <div class="card-header">
+              <span class="eyebrow">Scenario 2</span>
+              <h2>Performance, Fatigue and Accountability</h2>
+            </div>
+            <div class="card-body">
+              <p class="lead">A line manager needs to speak with a direct report who has been working extended hours during a period of increased vessel traffic. Although the employee is highly committed and experienced, the manager has noticed lapses in procedure and concerns linked to fatigue management. The employee says this is just part of working in a port environment and feels the conversation questions competence and dedication.</p>
+
+              <div class="section">
+                <h3>What participants should do</h3>
+                <ol>
+                  <li>Read the scenario carefully.</li>
+                  <li>Discuss the safety risks, workload pressures and leadership responsibilities.</li>
+                  <li>Flip the card only when ready to review the three response options.</li>
+                </ol>
+              </div>
+
+              <div class="discussion">
+                <h3>Discussion Questions</h3>
+                <ol>
+                  <li>Why might a highly committed employee resist a conversation about fatigue?</li>
+                  <li>What are the risks to both the employee and the organisation if fatigue is normalised?</li>
+                  <li>How can leaders frame this discussion so it is about safety and support rather than blame?</li>
+                </ol>
+              </div>
+
+              <div class="flip-zone" role="button" tabindex="0" aria-label="Flip Scenario 2 card" onclick="flipCard('card-2')" onkeydown="handleFlipKey(event, 'card-2')">Tap or click here to flip the card and view the response options</div>
+            </div>
+          </section>
+
+          <section class="face back" aria-label="Scenario 2 back">
+            <div class="card-header">
+              <span class="eyebrow">Scenario 2</span>
+              <h2>Possible Response Options</h2>
+            </div>
+            <div class="card-body">
+              <div class="options">
+                <div class="option"><strong>Option 1:</strong> Leave the employee to manage the workload independently because the employee is experienced and committed.</div>
+                <div class="option"><strong>Option 2:</strong> Address the fatigue and safety risks directly, reinforce procedures, acknowledge workload pressures, and agree on practical next steps.</div>
+                <div class="option"><strong>Option 3:</strong> Move immediately to formal discipline so the seriousness of the issue is clear.</div>
+              </div>
+
+              <div class="workplace">
+                <h3>Workplace Applications</h3>
+                <ol>
+                  <li>How can leaders intervene early on fatigue and safety concerns while preserving trust and dignity?</li>
+                  <li>What responsibility does leadership have when staff are willing to keep pushing through unsafe conditions?</li>
+                  <li>How does proactive fatigue management support both performance and organisational risk management?</li>
+                </ol>
+              </div>
+
+              <div class="actions">
+                <button class="btn-primary" onclick="openModal('modal-2')">Reveal preferred response</button>
+                <button class="btn-light" onclick="flipCard('card-2')">Return to scenario</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer">© 2026 Reframe WA Consulting</p>
+  </main>
+
+  <div class="modal" id="modal-1" role="dialog" aria-modal="true" aria-labelledby="modal-title-1">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title-1">Preferred Response — Scenario 1</h3>
+      </div>
+      <div class="modal-body">
+        <div class="answer-box">
+          <strong>Correct response:</strong> Option 2 is the preferred response because it balances operational realities with whole-of-port safety, fairness and consistent compliance expectations. It also gives staff a clear basis for reinforcing standards without ignoring the user’s concerns.
+        </div>
+      </div>
+      <div class="modal-close-row">
+        <button class="btn-secondary" onclick="closeModal('modal-1')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-2" role="dialog" aria-modal="true" aria-labelledby="modal-title-2">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title-2">Preferred Response — Scenario 2</h3>
+      </div>
+      <div class="modal-body">
+        <div class="answer-box">
+          <strong>Correct response:</strong> Option 2 is the preferred response because it addresses safety and fatigue risks directly, supports wellbeing, and reinforces accountability in a practical and respectful way.
+        </div>
+      </div>
+      <div class="modal-close-row">
+        <button class="btn-secondary" onclick="closeModal('modal-2')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function flipCard(cardId) {
+      const card = document.getElementById(cardId);
+      if (card) {
+        card.classList.toggle('flipped');
+      }
+    }
+
+    function handleFlipKey(event, cardId) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        flipCard(cardId);
+      }
+    }
+
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    }
+
+    window.addEventListener('click', function(event) {
+      document.querySelectorAll('.modal.open').forEach(function(modal) {
+        if (event.target === modal) {
+          closeModal(modal.id);
+        }
+      });
+    });
+
+    window.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        document.querySelectorAll('.modal.open').forEach(function(modal) {
+          closeModal(modal.id);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
